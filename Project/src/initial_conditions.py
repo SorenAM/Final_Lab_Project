@@ -84,3 +84,34 @@ def incoming_from_right(
     )
 
     return np.array([x, y, px, py], dtype=float)
+
+def position_and_angle(
+    x: float,
+    y: float,
+    angle: float,
+    params: MPParams,
+    degrees: bool = False,
+) -> np.ndarray:
+    """
+    Construct a null initial state [x, y, px, py] from a position
+    and launch angle.
+
+    The angle is measured counterclockwise from the +x axis.
+
+    If degrees=True, angle is interpreted in degrees.
+    """
+    if degrees:
+        angle = np.deg2rad(angle)
+
+    nx = np.cos(angle)
+    ny = np.sin(angle)
+
+    px, py = momentum_from_direction(
+        x=x,
+        y=y,
+        nx=nx,
+        ny=ny,
+        params=params,
+    )
+
+    return np.array([x, y, px, py], dtype=float)

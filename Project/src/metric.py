@@ -70,3 +70,20 @@ def hamiltonian(
     H = 0.5 * (-Uval**2 * E**2 + Uval ** (-2) * p_squared)
 
     return H
+
+def normalized_hamiltonian_error(
+    x: float,
+    y: float,
+    px: float,
+    py: float,
+    params: MPParams,
+) -> float:
+    """
+    Dimensionless Hamiltonian constraint error.
+    """
+    Uval = U(x, y, params)
+    H = hamiltonian(x, y, px, py, params)
+
+    scale = 0.5 * Uval**2 * params.E**2
+
+    return abs(H) / scale
