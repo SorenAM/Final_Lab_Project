@@ -84,13 +84,11 @@ def integrate_geodesic(
     ----------
     state0:
         Initial state vector [x, y, px, py].
-
     params:
         Majumdar-Papapetrou model and solver parameters.
-
     dense_output:
         Whether to store a continuous interpolating solution.
-
+        
     Returns
     -------
     sol:
