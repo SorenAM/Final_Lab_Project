@@ -1,2 +1,8 @@
 /Proposal
-/Report
+# Python environment and cache files
+.venv/
+Project/.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store

@@ -208,7 +208,7 @@ def plot_fate_map_1d(df, show=True):
 
     ax.scatter(df["b"], values, s=12)
 
-    ax.set_xlabel("impact parameter b")
+    ax.set_xlabel(r"impact parameter $b$")
     ax.set_ylabel("fate")
     ax.set_yticks([-1, 0, 1, 2, 3])
     ax.set_yticklabels([
@@ -235,7 +235,7 @@ def plot_dwell_time_1d(df, show=True):
 
     ax.plot(df["b"], df["dwell_time"], marker=".", linestyle="none")
 
-    ax.set_xlabel("impact parameter b")
+    ax.set_xlabel(r"impact parameter $b$")
     ax.set_ylabel(r"dwell time $\lambda_\mathrm{final}$")
     ax.set_title("Dwell time versus impact parameter")
     ax.grid(True)

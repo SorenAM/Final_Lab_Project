@@ -1,0 +1,447 @@
+\documentclass[11pt]{article}
+
+% ------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{physics}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+% ------------------------------------------------------------
+% Title information
+% ------------------------------------------------------------
+\title{Chaotic Photon Scattering in a Binary Black-Hole Spacetime \\
+\large Final Project for Nonlinear Dynamics (PHYS 428)}
+\author{S\o ren A. Mu\~noz}
+\date{\today}
+
+\begin{document}
+
+    \maketitle
+
+    % ------------------------------------------------------------
+    \section{Introduction}
+    % ------------------------------------------------------------
+
+        The goal of my final project is to study how nonlinear dynamics appear in the motion of light rays near a binary black-hole system. The system that I have studied is a fixed two-center Majumdar--Papapetrou spacetime. This \emph{exact} solution to the Einstein field equations was orginally studied independently of each other by both Majumdar \cite{majumdar} and Papapetrou \cite{papapetrou} in 1947. There is a rich structure of null-geodesics in this spacetime, which offers a computationally manageable model in which photons trace out these null-geodesics through a curved background.
+
+        The question I have set out to answer for this project is the following:
+
+        \begin{quote}
+        How does the final fate of a photon depend on its initial condition in a binary black-hole spacetime, and can the resulting capture/escape basins show evidence of chaotic scattering?
+        \end{quote}
+
+        In this report, I focus on the numerical evidence from collected by integrating along the trajectories following geodesics. From this I can construct fate maps, dwell-time plots, and conduct zoomed scans near especially sensitive regions of initial condition space.
+
+        I want to be clear that this project aims to analyze a chaotic scattering problem rather than the typical two-dimensional phase portrait analysis that we have done throughout the course. Although fixed points and nullclines are standard tools for planar nonlinear systems, the physical null-geodesic system here is a constrained Hamiltonian flow in \((x,y,p_x,p_y)\), not a two-variable autonomous system. However, the key nonlinear-dynamics features of sensitive dependence on initial conditions, capture/escape basins, and long dwell times near basin boundaries are still present throughout and can be analyzed through numerical scans and trajectory plots.
+
+        There are a lot of studies on chaotic scattering in open Hamiltonian systems, and the binary black-hole spacetime provides a concrete physical example of this phenomenon. The paper by Shipley and Dolan \cite{shipley_dolan} is a very relevant reference that studies photon scattering in a similar two-center spacetime and finds evidence of fractal basin boundaries. My project builds on this work by performing detailed numerical scans and analyzing the resulting fate maps and dwell-time plots.
+
+    \newpage
+    % ------------------------------------------------------------
+    \section{Physical and Mathematical Model}
+    % ------------------------------------------------------------
+
+        I work in geometric units where \(G=c=1\). The two black holes are modeled using the Majumdar--Papapetrou metric
+        \begin{equation}
+            ds^2 = -U^{-2}dt^2 + U^2(dx^2 + dy^2 + dz^2),
+            \label{eq:mp_metric}
+        \end{equation}
+        where the two equal-mass centers are located symmetrically along the \(x\)-axis at
+        \[
+            x=-a, \qquad x=+a.
+        \]
+        The potential is
+        \begin{equation}
+            U(x,y,z)
+            =
+            1
+            + \frac{M}{\sqrt{(x+a)^2+y^2+z^2}}
+            + \frac{M}{\sqrt{(x-a)^2+y^2+z^2}}.
+            \label{eq:potential_3d}
+        \end{equation}
+
+        For this project I restrict the motion to the symmetry plane \(z=0\), so the potential becomes
+        \[
+            U(x,y)
+            =
+            1
+            + \frac{M}{\sqrt{(x+a)^2+y^2}}
+            + \frac{M}{\sqrt{(x-a)^2+y^2}}.
+            \label{eq:potential_2d}
+        \]
+        The dimensionless separation parameter is \(a/M\), while the full coordinate separation between the two centers is \(2a\).
+
+        Photon trajectories are null-geodesics. A convenient form of the equations comes from the geodesic Hamiltonian
+        \[
+            H = \frac{1}{2} g^{\mu\nu}p_\mu p_\nu = 0.
+        \]
+        Since the spacetime is static, \(p_t=-E\) is conserved. In the plane \(z=0\) with \(p_z=0\), the null Hamiltonian becomes
+        \begin{equation}
+            H
+            =
+            \frac{1}{2}
+            \left[
+                -U^2E^2
+                +
+                U^{-2}(p_x^2+p_y^2)
+            \right]
+            = 0.
+            \label{eq:null_hamiltonian}
+        \end{equation}
+
+        Hamilton's equations give
+        \begin{align*}
+            \dot{x} &= U^{-2}p_x, \\
+            \dot{y} &= U^{-2}p_y, \\
+            \dot{p}_x
+            &=
+            \left(E^2U + U^{-3}(p_x^2+p_y^2)\right)
+            \frac{\partial U}{\partial x}, \\
+            \dot{p}_y
+            &=
+            \left(E^2U + U^{-3}(p_x^2+p_y^2)\right)
+            \frac{\partial U}{\partial y},
+        \end{align*}
+        where the dot denotes differentiation with respect to an affine parameter \(\lambda\).
+
+        The derivatives of the potential are
+        \begin{align*}
+            \frac{\partial U}{\partial x}
+            &=
+            -M\frac{x+a}{\left[(x+a)^2+y^2\right]^{3/2}}
+            -M\frac{x-a}{\left[(x-a)^2+y^2\right]^{3/2}}, \\
+            \frac{\partial U}{\partial y}
+            &=
+            -M\frac{y}{\left[(x+a)^2+y^2\right]^{3/2}}
+            -M\frac{y}{\left[(x-a)^2+y^2\right]^{3/2}}.
+        \end{align*}
+
+    % ------------------------------------------------------------
+    \section{Why This Is a Chaotic Scattering Problem}
+    % ------------------------------------------------------------
+
+        This system is nonlinear because the equations of motion depend nonlinearly on \(U\), \(U^{-2}\), \(U^{-3}\), and the spatial derivatives of \(U\). Since \(U\) contains inverse-distance terms centered on the two black holes, nearby photon trajectories can experience vastly different orbital accelerations when passing through the binary region. Photons enter a finite interaction region and eventually either escape or are captured. The final fate defines a scattering map from initial conditions to outcomes.
+
+        For physical null geodesics with \(E\neq 0\), ordinary static fixed points are not the natural analysis tool. A static fixed point would require
+        \[
+            \dot{x}=\dot{y}=0,
+        \]
+        which implies
+        \[
+            p_x=p_y=0.
+        \]
+        But substituting \(p_x=p_y=0\) into the null Hamiltonian gives
+        \[
+            H = -\frac{1}{2}U^2E^2,
+        \]
+        which is not zero for finite \(U\) and \(E\neq 0\). Therefore, the physical null-geodesic system does not have fixed points in the standard sense discussed in our course. Instead, the appropriate tool for analysis here is chaotic scattering, capture/escape basins, dwell times, and sensitivity to initial conditions.
+
+    % ------------------------------------------------------------
+    \section{Computational Methods}
+    % ------------------------------------------------------------
+
+        The project was implemented in Python using a modular codebase and the pubic GitHub repository is accesible at \url{https://github.com/SorenAM/Chaotic-Photon-Scattering-Project/tree/main/Project}. The main reusable components were:
+
+        \begin{itemize}
+            \item \texttt{params.py}: physical and numerical parameters,
+            \item \texttt{metric.py}: the potential \(U\), its gradient, radii from each black hole, and the Hamiltonian constraint,
+            \item \texttt{geodesics.py}: the right-hand side of the geodesic ODE system,
+            \item \texttt{initial\_conditions.py}: construction of null initial states,
+            \item \texttt{integrate.py}: numerical integration using \texttt{solve\_ivp},
+            \item \texttt{classify.py}: classification of final trajectory fate,
+            \item \texttt{scans.py}: scans over families of initial conditions,
+            \item \texttt{plotting.py}: trajectory plots, fate maps, dwell-time plots, and Hamiltonian diagnostics.
+        \end{itemize}
+
+        The numerical state vector is
+        \[
+            \vb{x} = (x,y,p_x,p_y).
+        \]
+        Initial photon momenta are chosen to satisfy the null constraint. Given a spatial direction vector \(\bm{n}=(n_x,n_y)\), I normalize it and set
+        \[
+            p_x = EU^2 n_x, \qquad p_y = EU^2 n_y.
+        \]
+        This automatically gives
+        \[
+            p_x^2+p_y^2 = E^2U^4,
+        \]
+        so that \(H=0\) initially.
+
+        The ODEs are integrated until one of the following events occurs:
+        \begin{align*}
+            r_L &= r_{\mathrm{capture}}, \\
+            r_R &= r_{\mathrm{capture}}, \\
+            r &= r_{\mathrm{escape}},
+        \end{align*}
+        where
+        \[
+            r_L = \sqrt{(x+a)^2+y^2}, \qquad
+            r_R = \sqrt{(x-a)^2+y^2}, \qquad
+            r = \sqrt{x^2+y^2}.
+        \]
+        The corresponding fates are \texttt{capture\_left}, \texttt{capture\_right}, and \texttt{escape}. If no event occurs before \(\lambda_{\max}\), the trajectory is labeled \texttt{unclassified}.
+
+        The dwell time is defined as
+        \[
+            \lambda_{\mathrm{final}},
+        \]
+        the final affine parameter reached before capture, escape, failure, or the maximum integration time.
+
+        To monitor numerical accuracy, I compute the normalized Hamiltonian constraint error
+        \begin{equation}
+            \epsilon_H
+            =
+            \frac{|H|}
+            {\frac{1}{2}U^2E^2}.
+            \label{eq:normalized_H_error}
+        \end{equation}
+        This normalization is useful because the raw Hamiltonian can involve cancellation between really big numbers near capture.
+
+        \subsection{Single-Trajectory Diagnostics}
+
+        I started with verifying single-photon trajectories and numerical diagnostics. Since exact null geodesics satisfy \(H=0\), the normalized Hamiltonian error Fig.~\ref{fig:normalized_hamiltonian_plot} provides a sanity check that the numerical solution is close to a true null geodesic. The trajectory plot Fig.~\ref{fig:single_photon_trajectory} shows the behavior of a null geodesic in the region.
+        
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.9\linewidth]{figures/normalized_hamiltonian_plot.png}
+                \caption{Normalized Hamiltonian constraint error along a trajectory.}
+                \label{fig:normalized_hamiltonian_plot}
+            \end{figure}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.7\linewidth]{figures/single_photon_trajectory.png}
+                \caption{Single-photon trajectory in the \(x\)-\(y\) plane.}
+                \label{fig:single_photon_trajectory}
+            \end{figure}
+
+    % ------------------------------------------------------------
+    \section{Initial Conditions and Parameter Choices}
+    % ------------------------------------------------------------
+
+        Instead of launching photons from infinity, the main scans use a finite initial screen to analyze the scattering. The initial conditions are set by choosing a fixed \(x\)-coordinate and varying the \(y\)-coordinate across a range of impact parameters. For example, photons may be launched from
+        \[
+            x=x_0, \qquad y=b,
+        \]
+        where \(b\) is the impact parameter that is the main variable in this study. The launch direction is specified by an angle \(\theta\) measured counterclockwise from the \(+x\)-axis:
+        \[
+            n_x = \cos\theta, \qquad n_y=\sin\theta.
+        \]
+
+        For the main zoomed scan discussed below, the parameters were
+        \[
+            M = 37.5, \qquad a = 14.0, \qquad \frac{a}{M}\approx 0.373,
+        \]
+        with photons launched from
+        \[
+            x_0=-85, \qquad \theta=20^\circ.
+        \] 
+        The escape radius was set to \(r_{\mathrm{escape}}=150\), which is large enough that photons reaching this radius are effectively escaping to infinity. The capture radius was set to \(r_{\mathrm{capture}}=1.0\), which is small enough that photons reaching this radius are effectively captured by the black hole.
+
+    % ------------------------------------------------------------
+    \section{Results}
+    % ------------------------------------------------------------
+
+        The numerical results below come from a finite-screen scattering experiment with these parameters:
+        \[
+            M=37.5, \qquad a=14.0, \qquad \frac{a}{M}\approx0.373, \qquad x_0=-85, \qquad \theta=20^\circ
+        \]
+        The initial screen coordinate was varied by setting \(y=b\). Since the photons are launched from a finite screen rather than from infinity, these results should be interpreted as a strong-field finite-screen scattering experiment.
+
+
+        \subsection{Initial Wide Scan}
+
+            I first performed a wider one-dimensional scan over the screen coordinate \(b\). Each photon was assigned a final fate: escape, capture by the left black hole, or capture by the right black hole. This initial scan identifies regions where the scattering outcome changes rapidly as the initial condition is varied.
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.8\linewidth]{figures/fate_map_start.png}
+                \caption{Final fate as a function of impact parameter.}
+                \label{fig:fate_map_start}
+            \end{figure}
+            \hfill
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.75\linewidth]{figures/dwell_time_start.png}
+                \caption{Dwell time as a function of impact parameter.}
+                \label{fig:dwell_time_start}
+            \end{figure}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.75\linewidth]{figures/multi_photon_trajectories_start.png}
+                \caption{
+                Multi-photon trajectory subset of 20 from the initial scan.
+                }
+                \label{fig:multi_photon_trajectories_start}
+            \end{figure}
+
+        \subsection{First Zoom Near \texorpdfstring{$b\approx97$}{b approximately 97}}
+
+            The wide scan showed some interesting behavior near \(b\approx97\), where multiple final fates occur close together and the dwell time becomes large. A first zoomed scan used
+            \[
+                b\in[96.75,97.25], \qquad \Delta b=0.5, \qquad N=2001.
+            \]
+            In this interval, all three final fates appeared:
+            \begin{center}
+                \begin{tabular}{lc}
+                    \toprule
+                    Final fate & Count \\
+                    \midrule
+                    Escape & 812 \\
+                    Capture right & 749 \\
+                    Capture left & 440 \\
+                    \bottomrule
+                \end{tabular}
+            \end{center}
+            The maximum dwell time in this scan was
+            \[
+                \lambda_{\mathrm{final,max}} \approx 1613.84,
+            \]
+            while the median dwell time was
+            \[
+                \lambda_{\mathrm{median}} \approx 831.70.
+            \]
+            The maximum normalized Hamiltonian constraint error was approximately
+            \[
+                \epsilon_{H,\max} \approx 1.95\times10^{-8},
+            \]
+            with median value \(\epsilon_{H,\mathrm{med}}\approx1.23\times10^{-9}\).
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.95\linewidth]{figures/fate_map_zoom.png}
+                \caption{
+                Zoomed fate map near \(b\approx97\).
+                }
+                \label{fig:fate_map_zoom}
+            \end{figure}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.95\linewidth]{figures/dwell_time_zoom.png}
+                \caption{
+                Zoomed dwell-time plot over the same interval.
+                }
+                \label{fig:dwell_time_zoom}
+            \end{figure}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.75\linewidth]{figures/multi_photon_trajectories_zoom.png}
+                \caption{
+                Multi-photon trajectory subset of 25 in the zoomed region.
+                }
+                \label{fig:multi_photon_trajectories_zoom}
+            \end{figure}
+
+        \subsection{Second Ultra-Zoom: Fate Switching in a Very Small Window}
+
+            The amazing result came from another zoom that was centered at \(b=97.041\). I scanned
+            \begin{equation}
+                b\in[97.040375,97.041625], \qquad \Delta b=0.00125, \qquad N=2501.
+            \end{equation}
+            Despite the \emph{very} small width of this interval, all three final fates still appeared:
+            \begin{center}
+            \begin{tabular}{lc}
+            \toprule
+            Final fate & Count \\
+            \midrule
+            Escape & 1139 \\
+            Capture left & 839 \\
+            Capture right & 523 \\
+            \bottomrule
+            \end{tabular}
+            \end{center}
+            The maximum and mediandwell time increased to
+            \[
+                \lambda_{\mathrm{final,max}} \approx 1962.43,
+                    \qquad
+                \lambda_{\mathrm{median}} \approx 1162.79.
+            \]
+            The maximum and mediannormalized Hamiltonian error remained small,
+            \[
+                \epsilon_{H,\max}\approx1.80\times10^{-8},
+                    \qquad
+                \epsilon_{H,\mathrm{med}}\approx7.23\times10^{-10}.
+            \]
+            This is the clearest numerical evidence from the project that the final fate is highly sensitive to initial conditions and exhibits chaotic-scattering behavior. It is genuinely surprising that all three fates appear inside a window of width only \(\Delta b=0.00125\), which is a teeny-tiny fraction of the initial screen width. This suggests that the capture/escape basin boundary is not simple on the scale resolved by the simulation, and may even be fractal as Shipley and Dolan \cite{shipley_dolan} discuss in their paper.
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=\linewidth]{figures/fate_map_ultra_zoom.pdf}
+                \caption{Ultra-zoomed fate map centered at \(b=97.041\).}
+                \label{fig:fate_map_ultra_zoom}
+            \end{figure}
+            \hfill
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=\linewidth]{figures/dwell_time_ultra_zoom.pdf}
+                \caption{Ultra-zoomed dwell-time plot over the same interval.}
+                \label{fig:dwell_time_ultra_zoom}
+            \end{figure}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=\linewidth]{figures/multi_photon_bundle_ultra_zoom.pdf}
+                \caption{Multi-photon trajectory subset of 25 in the ultra-zoomed region. This gets it's own page because it came out so COOL!}
+                \label{fig:multi_photon_bundle_ultra_zoom}
+            \end{figure}
+
+    \newpage
+    % ------------------------------------------------------------
+    \section{Discussion and Conclusion}
+    % ------------------------------------------------------------
+
+    I numerically studied photon scattering in a two-center Majumdar--Papapetrou spacetime by integrating null geodesics in the \(z=0\) plane. The code classified each trajectory by final fate and recorded dwell time and Hamiltonian constraint error. The main numerical results were fate maps and dwell-time plots as functions of the initial impact parameter.
+
+    The most important result is that photon trajectories beginning in extremely close proximity can produce different final fates. The ultra-zoomed scan near \(b=97.041\) showed all three final fates inside the extremely narrow interval \(b\in[97.040375,97.041625]\), together with large dwell-time peaks and small Hamiltonian constraint error. These results support the interpretation that the binary black-hole spacetime produces chaotic-scattering-like behavior for photon trajectories.
+
+    The dwell-time plots give additional evidence for chaotic scattering. Large dwell times occur near fate transitions, meaning that photons near these initial conditions remain in the binary region for many orbital turns before eventually escaping or being captured. In the ultra-zoomed scan, the maximum dwell time reached approximately \(\lambda_{\mathrm{final}}=1962.43\). This behavior is consistent with the standard conception of chaotic scattering, where trajectories passing near unstable trapped or nearly trapped structures exist for extended periods before their final fate is determined.
+
+    I think it is important to note that this project does not compute periodic orbits, Poincar\'e sections, or linear stability. Instead, it observes long-lived scattering trajectories and sensitive dependence of final fate on initial condition. A more detailed study of stable or unstable photon orbits would require a dedicated orbit-finding method or Poincar\'e map analysis, both of which are a bit beyond the scope of this work due to computational and time constraints.
+
+    The dimensionless parameter \(a/M\) plays the role of a control parameter for this system. Varying this parameter can change the structure of the scattering map. I focused mainly on producing and interpreting fate maps and dwell-time plots for selected parameter choices, rather than attempting a full bifurcation or fractal-dimension analysis. However, it would be interesting to systematically scan over \(a/M\) and analyze how the basin structure changes. This could be a direction for future work!
+    
+    Future extensions of this project (hopefully over this summer) could include two-dimensional basin plots, systematic scans over \(a/M\), and Poincar\'e sections. However, even the one-dimensional scans performed here show the central nonlinear-dynamics feature: small changes in initial condition can lead to qualitatively different outcomes.
+
+    % ------------------------------------------------------------
+    \begin{thebibliography}{9}
+
+    \bibitem{strogatz}
+    S. H. Strogatz,
+    \textit{Nonlinear Dynamics and Chaos},
+    Westview Press.
+
+    \bibitem{shipley_dolan}
+    J. O. Shipley and S. R. Dolan,
+    ``Binary black hole shadows, chaotic scattering and the Cantor set,''
+    \textit{Classical and Quantum Gravity} \textbf{33}, 175001 (2016).
+    \url{https://arxiv.org/abs/1603.04469}
+
+    \bibitem{majumdar}
+    S. D. Majumdar,
+    ``A class of exact solutions of Einstein's field equations,''
+    \textit{Physical Review} \textbf{72}, 390--398 (1947).
+
+    \bibitem{papapetrou}
+    A. Papapetrou,
+    ``A static solution of the equations of the gravitational field for an arbitrary charge-distribution,''
+    \textit{Proceedings of the Royal Irish Academy. Section A} \textbf{51}, 191--204 (1947).
+
+    \bibitem{repo}
+    S. Mu\~noz, Public GitHub Repository containing project codebase and report,\\
+    \url{https://github.com/SorenAM/Chaotic-Photon-Scattering-Project}
+    \end{thebibliography}
+
+\end{document}

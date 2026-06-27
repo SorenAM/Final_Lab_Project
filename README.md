@@ -8,10 +8,9 @@ The project numerically evolves photon trajectories, classifies their final outc
 
 The simulation models a fixed two-center black-hole spacetime and follows photons moving in the symmetry plane of the system. Each photon is launched from a chosen starting position with a chosen direction. The code then integrates the trajectory until the photon is captured by one of the black holes, escapes through an outer boundary, or reaches the maximum allowed integration time.
 
-The project focuses on questions such as:
+The project focuses on questions involving chaotic scattering such as:
 
-* Which black hole captures a photon?
-* Does the photon escape?
+* Which black hole captures a photon or does the photon escape?
 * How long does the photon remain near the binary before deciding its final fate?
 * Do nearby initial conditions produce very different outcomes?
 
@@ -106,15 +105,15 @@ Dwell-time peaks are especially important because they often occur near transiti
 
 This project uses Python with NumPy, SciPy, Pandas, Matplotlib, and Jupyter.
 
-A basic setup is:
+The basic setup is:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install numpy scipy pandas matplotlib jupyter
+pip install -r requirements.txt
 ```
 
-Then open the notebook:
+Then open the notebook in your IDE of choice or with:
 
 ```bash
 jupyter notebook binary-bh.ipynb
@@ -133,28 +132,6 @@ The main workflow is:
 5. Run scans over initial conditions.
 6. Generate fate maps and dwell-time plots.
 7. Save figures into `Report/figures/`.
-8. Compile the final report from `Report/final_report.tex`.
-
-## Report
-
-The final writeup is located in:
-
-```text
-Report/final_report.tex
-```
-
-The report figures are stored in:
-
-```text
-Report/figures/
-```
-
-To compile the report, move into the `Report` directory and run:
-
-```bash
-pdflatex final_report.tex
-pdflatex final_report.tex
-```
 
 ## Notes
 
